@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio Notas</title>
+<meta name="description" content="Folio Notas — Suas ideias, no ritmo do seu pensamento.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#2b2620;background:#faf7f1;line-height:1.6}
+header{text-align:center;padding:64px 20px 40px}header .mark{font-size:42px}h1{font-size:clamp(36px,8vw,56px);margin:8px 0;font-weight:normal;letter-spacing:.02em}
+.slogan{font-style:italic;color:#6b5f4f;font-size:clamp(17px,4vw,21px);margin:0}
+main{max-width:860px;margin:0 auto;padding:0 20px 64px}
+section{margin:40px 0}h2{font-weight:normal;font-size:26px;border-bottom:1px solid #ddd2c0;padding-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e6ddcf;border-radius:12px;padding:18px}.card h3{margin:0 0 8px;font-size:19px;font-weight:normal}.card p{margin:0;color:#554c3f;font-size:15px}
+.notas{background:#fff;border:1px solid #e6ddcf;border-radius:14px;padding:20px}
+input,textarea{width:100%;padding:11px 12px;border:1px solid #cfc3ae;border-radius:8px;font:inherit;background:#fffdf9;margin:6px 0}
+textarea{min-height:110px;resize:vertical}button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #8a7a5f;background:#3d352a;color:#fff;padding:9px 16px;margin:4px 4px 4px 0}
+button.secundario{background:#fff;color:#3d352a}button.perigo{background:#fff;color:#9b2c2c;border-color:#d8a7a7}
+.nota{border:1px solid #e6ddcf;border-radius:10px;padding:14px;margin:12px 0;background:#fffdf9}.nota h3{margin:0 0 6px;font-size:18px}.nota p{white-space:pre-wrap;margin:0 0 10px;color:#443c31}.data{color:#8a7d68;font-size:13px}
+.vazio{color:#8a7d68;font-style:italic}footer{text-align:center;color:#8a7d68;padding:28px 20px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="mark" aria-hidden="true">✒️</div><h1>Folio Notas</h1><p class="slogan">Suas ideias, no ritmo do seu pensamento.</p></header>
+<main>
+<section><h2>Um caderno para pensar</h2><p>O Folio Notas reúne, em um só lugar, as formas como você registra o que aprende e o que imagina — sem pressa e sem distrações.</p></section>
+<section><h2>Recursos</h2><div class="grid">
+<div class="card"><h3>✍️ Escrever à mão ou digitar</h3><p>Escreva com caneta ou teclado, como preferir no momento, e alterne entre os dois na mesma página.</p></div>
+<div class="card"><h3>🎙️ Áudio com marcadores</h3><p>Grave a aula ou a reunião e marque os trechos importantes para voltar a eles depois.</p></div>
+<div class="card"><h3>📄 PDFs e fotos</h3><p>Anote sobre PDFs e fotos: sublinhe, comente nas margens e desenhe sobre a imagem.</p></div>
+<div class="card"><h3>🃏 Flashcards</h3><p>Transforme suas anotações em flashcards para revisar e memorizar no seu ritmo.</p></div>
+<div class="card"><h3>🗂️ Pastas, etiquetas e busca</h3><p>Organize por pastas e etiquetas e encontre qualquer nota em segundos com a busca.</p></div>
+<div class="card"><h3>⬇️ Exportar</h3><p>Leve suas notas para onde quiser em PDF, PNG ou Markdown.</p></div>
+</div></section>
+<section class="notas" id="minhas-notas"><h2 style="border:none;margin-top:0">Minhas notas</h2>
+<p>Experimente aqui mesmo: suas notas ficam salvas neste navegador.</p>
+<label for="busca">Buscar notas</label><input id="busca" type="search" placeholder="Buscar por título ou texto…">
+<label for="titulo">Título</label><input id="titulo" type="text" placeholder="Título da nota">
+<label for="texto">Texto</label><textarea id="texto" placeholder="Escreva sua nota…"></textarea>
+<button id="salvar" type="button">Salvar nota</button><button id="cancelar" type="button" class="secundario" hidden>Cancelar edição</button>
+<div id="lista"></div></section>
+</main>
+<footer>Folio Notas — Suas ideias, no ritmo do seu pensamento.</footer>
+<script>
+var chave='folio-notas',editando=null;
+function ler(){try{return JSON.parse(localStorage.getItem(chave))||[]}catch(e){return[]}}
+function gravar(n){localStorage.setItem(chave,JSON.stringify(n))}
+function mostrar(){
+var termo=document.getElementById('busca').value.toLowerCase(),lista=document.getElementById('lista');lista.innerHTML='';
+var notas=ler().filter(function(n){return (n.titulo+' '+n.texto).toLowerCase().indexOf(termo)>-1});
+if(!notas.length){lista.innerHTML='<p class="vazio">Nenhuma nota por aqui ainda.</p>';return}
+notas.forEach(function(n){
+var d=document.createElement('article');d.className='nota';
+var h=document.createElement('h3');h.textContent=n.titulo||'Sem título';
+var p=document.createElement('p');p.textContent=n.texto;
+var data=document.createElement('div');data.className='data';data.textContent=new Date(n.data).toLocaleString('pt-BR');
+var be=document.createElement('button');be.type='button';be.className='secundario';be.textContent='Editar';
+be.onclick=function(){editando=n.id;document.getElementById('titulo').value=n.titulo;document.getElementById('texto').value=n.texto;document.getElementById('salvar').textContent='Salvar alterações';document.getElementById('cancelar').hidden=false;document.getElementById('titulo').focus()};
+var ba=document.createElement('button');ba.type='button';ba.className='perigo';ba.textContent='Apagar';
+ba.onclick=function(){gravar(ler().filter(function(x){return x.id!==n.id}));mostrar()};
+d.appendChild(h);d.appendChild(p);d.appendChild(data);d.appendChild(be);d.appendChild(ba);lista.appendChild(d);
+});
+}
+function limpar(){editando=null;document.getElementById('titulo').value='';document.getElementById('texto').value='';document.getElementById('salvar').textContent='Salvar nota';document.getElementById('cancelar').hidden=true}
+document.getElementById('salvar').onclick=function(){
+var titulo=document.getElementById('titulo').value.trim(),texto=document.getElementById('texto').value.trim();
+if(!titulo&&!texto)return;var notas=ler();
+if(editando){notas=notas.map(function(n){return n.id===editando?{id:n.id,titulo:titulo,texto:texto,data:Date.now()}:n})}
+else{notas.unshift({id:Date.now(),titulo:titulo,texto:texto,data:Date.now()})}
+gravar(notas);limpar();mostrar();
+};
+document.getElementById('cancelar').onclick=limpar;
+document.getElementById('busca').oninput=mostrar;
+mostrar();
+</script>
+</body>
+</html>
